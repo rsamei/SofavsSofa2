@@ -14,6 +14,7 @@ SQL may use the placeholders @UPSTREAM@ and @BUILD@, replaced by project.dataset
 """
 import json
 import os
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -36,6 +37,25 @@ SQL_DIR = ROOT / "sql"
 
 class BQError(RuntimeError):
     pass
+
+
+def provenance():
+    """Spec version and code commit that produced a result."""
+    spec = (ROOT / "SPEC_VERSION").read_text(encoding="utf-8").strip()
+    try:
+        commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
+                                check=True).stdout.strip()
+        # Uncommitted changes mean the commit alone does not reproduce the result.
+        dirty = bool(subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"],
+                                    capture_output=True, text=True, check=True).stdout.strip())
+    except (OSError, subprocess.CalledProcessError):
+        commit, dirty = None, None
+    return {"spec_version": spec, "code_commit": commit, "uncommitted_changes": dirty}
+
+
+def write_result(name, result):
+    """Write a result as OUT/name with its provenance, so every table and figure can be traced to a spec version."""
+    (OUT / name).write_text(json.dumps({"provenance": provenance(), **result}, indent=2) + "\n", encoding="utf-8")
 
 
 def resolve(sql):

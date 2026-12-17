@@ -15,7 +15,7 @@ sofa2_withintime) and changes none of them.
 import json
 import sys
 
-from bq_client import OUT, PROJECT, SQL_DIR, BQError, dry_run, execute, query
+from bq_client import PROJECT, SQL_DIR, BQError, dry_run, execute, query, write_result
 
 MIN_CELL = 5
 S1_DIR = SQL_DIR / "supplement_s1"
@@ -101,7 +101,7 @@ def main():
     for k in suppressed:
         res[k] = "<5"
     out = {"checks": res, "pass": passed, "suppressed": suppressed}
-    (OUT / "icu_onset_build.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    write_result("icu_onset_build.json", out)
     print(json.dumps({"pass": passed, **res}))
     return 0 if passed else 1
 

@@ -11,7 +11,7 @@ no eMAR record of that class. Counts below 5 are suppressed.
 import json
 import sys
 
-from bq_client import BUILD_DATASET, OUT, PROJECT, SQL_DIR, BQError, dry_run, ensure_dataset, execute, query
+from bq_client import BUILD_DATASET, PROJECT, SQL_DIR, BQError, dry_run, ensure_dataset, execute, query, write_result
 
 STEPS = ["01_sofa2_withintime.sql", "02_cv_hourly.sql", "03_sofa2_hourly.sql", "04_sofa1_hourly.sql"]
 MIN_CELL = 5
@@ -110,7 +110,7 @@ def main():
         by_year.append(row)
     passed = res["kidney_ne_kidney_b"] == 0 and res["kidney_gb_exceeds_sb"] == 0 and res["kidney_go_exceeds_so"] == 0
     out = {"checks": res, "pass": passed, "emar_inputevents_by_year_group": by_year, "suppressed": suppressed}
-    (OUT / "hourly_check.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    write_result("hourly_check.json", out)
     print(json.dumps({"pass": passed, **res}))
     return 0 if passed else 1
 
