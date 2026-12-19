@@ -48,6 +48,7 @@ built.
 | 2 | `02_build_hourly.py` | hourly SOFA-2 and SOFA tables (`sql/scores/01-04`) |
 | 3 | `03_cohort.py` | cohort: S-13b courses, S-13a transfers, onset and the rule each excluded stay failed (`sql/cohort/`); flow counts |
 | 4 | `04_onset_scores.py` | hourly SOFA and SOFA-2 from 48 h before to 24 h after each onset, look-ahead cut at the window end (`sql/scores/05_hz_scores.sql`) |
+| 5 | `05_rule_e.py` | rule E for the original SOFA and SOFA-2, one row per stay and score (`sql/rule_e/`); share meeting Sepsis-3 |
 | 16 | `16_icu_onset_build.py` | eligible stays, scores around the suspicion of infection, per-stay table (`sql/supplement_s1/`, `sql/scores/05_hz_scores.sql`) |
 
 Steps 3 and 4 replace the cohort and window of step 16, which still uses the earlier hour-48 landmark and will be
