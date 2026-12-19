@@ -20,7 +20,7 @@ SELECT icu.subject_id, icu.hadm_id, icu.stay_id, icu.first_careunit, icu.last_ca
             WHEN ad.insurance = 'Private' THEN 'Private' ELSE 'Other' END AS payer_group,
        ad.admission_type AS admission_type_raw,
        IF(ad.admission_type = 'URGENT', 'ED', 'Direct') AS admission_source,
-       ad.discharge_location, ad.hospital_expire_flag, ad.race, ad.admittime, ad.dischtime,
+       ad.admission_location, ad.discharge_location, ad.hospital_expire_flag, ad.race, ad.admittime, ad.dischtime,
        dx.primary_icd, dx.primary_icd_version,
        CAST(ad.hospital_expire_flag = 0 AS INT64) AS in_main_analysis   -- hospital survivors (75,472)
 FROM icu
