@@ -46,9 +46,12 @@ built.
 |---|---|---|
 | 1 | `01_build_upstream.py` | mimic-code concepts, `cohort_base`, `sofa_withintime` (mimic-code SOFA) |
 | 2 | `02_build_hourly.py` | hourly SOFA-2 and SOFA tables (`sql/scores/01-04`) |
+| 3 | `03_cohort.py` | cohort: S-13b courses, S-13a transfers, onset and the rule each excluded stay failed (`sql/cohort/`); flow counts |
+| 4 | `04_onset_scores.py` | hourly SOFA and SOFA-2 from 48 h before to 24 h after each onset, look-ahead cut at the window end (`sql/scores/05_hz_scores.sql`) |
 | 16 | `16_icu_onset_build.py` | eligible stays, scores around the suspicion of infection, per-stay table (`sql/supplement_s1/`, `sql/scores/05_hz_scores.sql`) |
 
-Step 16 is the starting point for the cohort of this study and is being reworked; the analysis steps follow.
+Steps 3 and 4 replace the cohort and window of step 16, which still uses the earlier hour-48 landmark and will be
+removed once rule E runs on steps 3 and 4.
 
 ## Tests
 
