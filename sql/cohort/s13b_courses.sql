@@ -2,7 +2,7 @@
 -- A course is a run of antibiotic orders (any drug) in one admission where each order starts at most 24 h after the
 -- latest stop time of the orders before it. An order with a missing stop time, or one earlier than its start, counts
 -- as lasting zero hours: in eMAR, only 13% of orders whose stop is before their start had any dose given.
--- time are left out.
+-- Orders without a start time are left out.
 -- Input:  @UPSTREAM@.antibiotic (one row per order), @UPSTREAM@.suspicion_of_infection (one row per order).
 -- Output: one row per suspicion (suspected_infection = 1) with the course its antibiotic belongs to.
 CREATE OR REPLACE TABLE `@BUILD@.susp_s13b` AS
