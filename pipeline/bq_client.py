@@ -140,6 +140,9 @@ def _run_job(project, sql, dry=False, max_wait_s=3600):
 
 def ensure_dataset(project, dataset, location="US"):
     """Create project.dataset if it does not exist."""
+    # Without a project the REST path becomes /projects//datasets, which BigQuery answers with an unhelpful 404.
+    if not project:
+        raise BQError("set BQ_PROJECT")
     token = access_token()
     try:
         _call("GET", f"{API}/projects/{project}/datasets/{dataset}", token)
