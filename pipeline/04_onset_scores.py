@@ -1,9 +1,10 @@
-"""Step 4: hourly SOFA and SOFA-2 in each cohort stay's Sepsis-3 window, for rule E (spec S-15, S-17, S-18, S-23).
+"""Step 4: hourly SOFA and SOFA-2 in the Sepsis-3 window of each stay of the infected cohort and of the never-infected
+control (made-up onset, S-50), for rule E (spec S-15, S-17, S-18, S-23).
 
 Builds onset_scores in BUILD_DATASET from sql/scores/05_hz_scores.sql with only the target table and the scored rows
 replaced, so every scoring rule is the one of the main score tables (no cleaning rule changes here; those come one
 at a time later). One horizon per stay, hz = 'O':
-  - hours are ICU hours; the onset hour is the ICU hour of the onset (cohort_onset.onset_hr), so the hour relative
+  - hours are ICU hours; the onset hour is the ICU hour of the onset (onsets.onset_hr), so the hour relative
     to onset is hr - onset_hr, a whole number (spec S-15 reading, 19 Dec);
   - evaluate = relative hours -48 to +24, ICU hours only (ending at or before ICU discharge);
   - look-ahead stops at the window end: t_cut = the last such hour (S-18);
@@ -24,7 +25,7 @@ MIN_CELL = 5
 
 ROWS = """o_w AS (
   SELECT c.stay_id, c.onset_hr, c.outtime_hr
-  FROM `@BUILD@.cohort_onset` c WHERE c.in_cohort
+  FROM `@BUILD@.onsets` c
 ),
 o_cut AS (  -- last ICU hour of the window: relative hour +24, or the last hour ending at or before ICU discharge
   SELECT w.stay_id, MAX(s2.hr) AS t_cut
@@ -41,13 +42,13 @@ rows_o AS (
 r AS (SELECT * FROM rows_o),"""
 
 CHECK_SQL = """
-WITH c AS (SELECT stay_id, onset_hr FROM `@BUILD@.cohort_onset` WHERE in_cohort),
+WITH c AS (SELECT stay_id, onset_hr FROM `@BUILD@.onsets`),
 z AS (SELECT o.*, o.hr - c.onset_hr AS rel FROM `@BUILD@.onset_scores` o JOIN c USING (stay_id) WHERE o.evaluate),
 per AS (SELECT stay_id, COUNT(*) AS n, MIN(rel) AS first_rel, MAX(rel) AS last_rel, MAX(t_cut) AS t_cut,
                COUNTIF(rel = 0) AS has_zero
         FROM z GROUP BY 1)
 SELECT
-  (SELECT COUNT(*) FROM c) AS cohort_stays,
+  (SELECT COUNT(*) FROM c) AS onset_stays,
   (SELECT COUNT(*) FROM per) AS stays_scored,
   (SELECT COUNTIF(has_zero = 0) FROM per) AS stays_without_hour_0,
   (SELECT COUNTIF(first_rel != -48) FROM per) AS window_not_starting_at_minus_48,
@@ -89,7 +90,7 @@ def main():
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
     res = {k: int(v) for k, v in zip(fields, rows[0])}
-    passed = res["stays_scored"] == res["cohort_stays"] and all(res[k] == 0 for k in MUST_BE_ZERO)
+    passed = res["stays_scored"] == res["onset_stays"] and all(res[k] == 0 for k in MUST_BE_ZERO)
     suppressed = [k for k, v in res.items() if 0 < v < MIN_CELL]
     shown = {k: ("<5" if k in suppressed else v) for k, v in res.items()}
     write_result("onset_scores.json", {"checks": shown, "pass": passed, "suppressed": suppressed})

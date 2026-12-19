@@ -32,8 +32,8 @@ def _series(steps):
 
 
 FIXTURES = {
-    "cohort_onset": " UNION ALL\n".join(
-        f"SELECT {s} AS stay_id, {ONSET_HR} AS onset_hr, TRUE AS in_cohort" for s in _CASES),
+    "onsets": " UNION ALL\n".join(
+        f"SELECT {s} AS stay_id, 'infected' AS grp, {ONSET_HR} AS onset_hr" for s in _CASES),
     "onset_scores": " UNION ALL\n".join(
         f"SELECT {s} AS stay_id, {ONSET_HR + rel} AS hr, TRUE AS evaluate, {v} AS s1_orig, {v + 1} AS s2_std"
         for s, steps in _CASES.items() for rel, v in _series(steps)),
