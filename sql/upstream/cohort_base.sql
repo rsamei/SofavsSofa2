@@ -1,4 +1,4 @@
--- Base cohort: first ICU stay of each hospital admission, age at least 18 years, ICU length of stay at least 4 hours.
+-- Base cohort: first ICU stay of each hospital admission, age at least 18 years.
 -- Age is the age at hospital admission (mimic-code age concept).
 CREATE OR REPLACE TABLE `@UPSTREAM@.cohort_base` AS
 WITH icu AS (
@@ -28,4 +28,4 @@ JOIN `physionet-data.mimiciv_3_1_hosp.admissions` ad USING (hadm_id)
 JOIN `physionet-data.mimiciv_3_1_hosp.patients` p ON p.subject_id = icu.subject_id
 JOIN `@UPSTREAM@.age` a ON a.hadm_id = icu.hadm_id
 LEFT JOIN dx ON dx.hadm_id = icu.hadm_id
-WHERE icu.stay_rank = 1 AND a.age >= 18 AND icu.icu_los_days >= 4/24;
+WHERE icu.stay_rank = 1 AND a.age >= 18;
