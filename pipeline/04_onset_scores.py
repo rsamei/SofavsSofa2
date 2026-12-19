@@ -12,8 +12,8 @@ at a time later). One horizon per stay, hz = 'O':
   - rows from relative hour -148 (100 h before the window, as the main 'W' horizon) are scored, so that every 24 h
     worst in the window has its full 24 hours and a GCS carried through sedation (72 h cap) is found.
 Score columns used by rule E: s1_orig (original SOFA, Vincent 1996, S-23) and s2_std (SOFA-2, S-22).
-Checks (only counts leave BigQuery): every cohort stay scored, every window starting at relative hour -48 with no
-gaps, no missing totals, component sums equal totals; stays without hour 0 and windows cut by discharge are counted.
+Checks (only counts leave BigQuery): every stay scored, every window starting at relative hour -48 with no gaps and
+with hour 0 scored, no missing totals, component sums equal totals; windows cut by discharge are counted.
 Counts below 5 are suppressed.
 """
 import json
@@ -61,9 +61,9 @@ SELECT
   (SELECT COUNTIF(is_base) FROM `@BUILD@.onset_scores`) AS rule_a_base_hours
 """
 
-# Reported, not failed: stays_without_hour_0 (onset in the last ICU hour, so that hour ends after discharge) and
-# window_cut_by_discharge (ICU discharge before relative hour +24; S-18 keeps ICU hours only).
-MUST_BE_ZERO = ["window_not_starting_at_minus_48", "window_with_gaps", "hours_missing_total",
+# Reported, not failed: window_cut_by_discharge (ICU discharge before relative hour +24; S-18 keeps ICU hours only).
+# stays_without_hour_0 must be zero: both groups keep an onset only at or before the last scored hour (S-11, 0.21).
+MUST_BE_ZERO = ["stays_without_hour_0", "window_not_starting_at_minus_48", "window_with_gaps", "hours_missing_total",
                 "s2_component_sum_mismatch", "recompute_mismatch_rows"]
 
 

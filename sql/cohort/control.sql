@@ -4,19 +4,22 @@
 --   suspicion  any suspicion of infection in the admission under the original rule S-8 (susp_s13b holds every one,
 --              passing S-13b or not), so stays with only surgical prophylaxis are in neither group;
 --   infected   the patient is in the infected cohort, even in another admission: the groups share no patient;
---   S-11       no infected onset hour at which the stay is still in the ICU (the earliest is hour 72), or no ICU
---              hours at all (no intime_hr/outtime_hr; such stays leave the infected cohort at S-10);
+--   S-11       no infected onset hour at or before the stay's last scored hour (the earliest onset is hour 72), or
+--              no ICU hours at all (no intime_hr/outtime_hr; such stays leave the infected cohort at S-10);
 --   S-12       first eligible stay of each patient.
 -- The made-up onset is drawn from the onset hours of the infected cohort (one ticket per infected stay) among the
--- hours at which the control is still in the ICU. The draw is pseudo-random and repeatable: each candidate gets a
--- fingerprint of a fixed seed, the control and the infected stay, and the smallest wins.
--- ICU hours as in onset.sql: DATETIME_DIFF(t, intime_hr, HOUR); the last ICU hour is that of ICU discharge.
+-- hours at or before the control's last scored hour, so every made-up onset hour has a score. The draw is
+-- pseudo-random and repeatable: each candidate gets a fingerprint of a fixed seed, the control and the infected stay,
+-- and the smallest wins.
+-- ICU hours and the last scored hour as in onset.sql (spec 0.21 reading of S-11).
 -- Input:  @UPSTREAM@.cohort_base, @UPSTREAM@.icustay_times, @BUILD@.stay_s13a, @BUILD@.susp_s13b, @BUILD@.cohort_onset.
 -- Output: @BUILD@.control_onset.
 CREATE OR REPLACE TABLE `@BUILD@.control_onset` AS
 WITH stays AS (
   SELECT b.subject_id, b.hadm_id, b.stay_id, b.icu_intime, t.intime_hr, t.outtime_hr,
-    DATETIME_DIFF(t.outtime_hr, t.intime_hr, HOUR) AS last_hr, a.excluded_s13a
+    CAST(FLOOR(DATETIME_DIFF(t.outtime_hr, DATETIME_TRUNC(DATETIME_ADD(t.intime_hr, INTERVAL 59 MINUTE), HOUR), SECOND)
+               / 3600) AS INT64) AS last_hr,  -- last scored hour
+    a.excluded_s13a
   FROM `@UPSTREAM@.cohort_base` b
   JOIN `@UPSTREAM@.icustay_times` t USING (stay_id)
   JOIN `@BUILD@.stay_s13a` a USING (stay_id)
